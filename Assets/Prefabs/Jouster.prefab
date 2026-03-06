@@ -121,7 +121,7 @@ GameObject:
   - component: {fileID: 3996636186670456956}
   - component: {fileID: 8123536972626001035}
   - component: {fileID: 1572368530028546846}
-  - component: {fileID: 8988214995014507858}
+  - component: {fileID: 3730698751072356779}
   m_Layer: 0
   m_Name: Jouster
   m_TagString: Untagged
@@ -145,7 +145,6 @@ Transform:
   - {fileID: 3777015297468640244}
   - {fileID: 1118492133330333396}
   - {fileID: 5953643870564147601}
-  - {fileID: 3733030483091234489}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &2842809734038918631
@@ -208,7 +207,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  GlobalObjectIdHash: 4207845769
+  GlobalObjectIdHash: 2224670408
   InScenePlacedSourceGlobalObjectIdHash: 2224670408
   DeferredDespawnTick: 0
   Ownership: 1
@@ -267,7 +266,7 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!114 &8988214995014507858
+--- !u!114 &3730698751072356779
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -280,15 +279,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
+  lanceTransform: {fileID: 5953643870564147601}
   lancePoint: {fileID: 3733030483091234489}
-  chargeSpeed: 6
-  retreatSpeed: 3
+  cameraMount: {fileID: 8635665722332250875}
+  chargeAcceleration: 4
+  deceleration: 2
+  maxSpeed: 5
+  lanceAimSpeed: 120
+  lanceMaxAngleH: 45
+  lanceMaxAngleV: 30
   Score:
     m_InternalValue: 0
   IsKnockedOff:
     m_InternalValue: 0
   FacingDirection:
     m_InternalValue: 1
+  LanceAngles:
+    m_InternalValue: {x: 0, y: 0}
 --- !u!1 &2182775023725489057
 GameObject:
   m_ObjectHideFlags: 0
@@ -320,7 +327,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0.85, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8635665722332250875}
   m_Father: {fileID: 2411658716405920897}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1948108846562553807
@@ -532,13 +540,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7369769161649432901}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.5, y: 0.7, z: 0.3}
-  m_LocalScale: {x: 0.1, y: 1, z: 0.1}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: -1, z: 0}
+  m_LocalScale: {x: 0.09999998, y: 10, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5798718190770849623}
-  m_Father: {fileID: 2411658716405920897}
+  m_Father: {fileID: 5953643870564147601}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!135 &8916576499055190310
 SphereCollider:
@@ -561,6 +569,37 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.2
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &7741704453417601910
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8635665722332250875}
+  m_Layer: 0
+  m_Name: CameraMount
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8635665722332250875
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7741704453417601910}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1118492133330333396}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &9121205507103568041
 GameObject:
   m_ObjectHideFlags: 0
@@ -590,9 +629,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
   m_LocalPosition: {x: 0.5, y: 0.7, z: 0.3}
-  m_LocalScale: {x: 0.1, y: 1, z: 0.1}
+  m_LocalScale: {x: 0.1, y: 2.5, z: 0.1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 3733030483091234489}
   m_Father: {fileID: 2411658716405920897}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
 --- !u!33 &3362811378631663013
