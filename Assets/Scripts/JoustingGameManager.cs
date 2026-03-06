@@ -148,17 +148,6 @@ public class JoustingGameManager : NetworkBehaviour
         ShowStatusClientRpc($"Round {CurrentRound.Value} - CHARGE!");
     }
 
-    // Called when any player hits a boundary wall — reset round with no points awarded
-    public void OnBoundaryHit()
-    {
-        if (!IsServer) return;
-        if (!RoundActive.Value) return;
-
-        RoundActive.Value = false;
-        ShowStatusClientRpc("Miss! Resetting round...");
-        StartCoroutine(NextRoundAfterDelay());
-    }
-
     // Called by PlayerJouster when a player gets knocked off (server only)
     public void OnPlayerKnockedOff(PlayerJouster knockedPlayer)
     {
@@ -195,10 +184,30 @@ public class JoustingGameManager : NetworkBehaviour
         StartRound();
     }
 
+    // Called when any player hits a boundary wall — reset round with no points awarded
+    public void OnBoundaryHit()
+    {
+        if (!IsServer) return;
+        if (!RoundActive.Value) return;
+
+        RoundActive.Value = false;
+        ShowStatusClientRpc("Miss! Resetting round...");
+        StartCoroutine(NextRoundAfterDelay());
+    }
+
     private IEnumerator EndMatch()
     {
         yield return new WaitForSeconds(roundResetDelay + 1f);
         ShowStatusClientRpc("Thanks for playing! Restart to play again.");
+        UnlockCursorClientRpc();
+    }
+
+    // ClientRpc: unlock cursor on all clients when match ends
+    [ClientRpc]
+    private void UnlockCursorClientRpc()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     // ClientRpc: Server tells ALL clients to update the status text

@@ -172,6 +172,10 @@ public class JoustingNetworkManager : MonoBehaviour
                 lobbyPanel.SetActive(false);
                 gamePanel.SetActive(true);
                 currentLobby = null;
+
+                // Lock and hide cursor so mouse controls lance without moving off screen
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
             }
         }
     }
