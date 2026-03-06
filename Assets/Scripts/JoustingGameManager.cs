@@ -148,6 +148,17 @@ public class JoustingGameManager : NetworkBehaviour
         ShowStatusClientRpc($"Round {CurrentRound.Value} - CHARGE!");
     }
 
+    // Called when any player hits a boundary wall — reset round with no points awarded
+    public void OnBoundaryHit()
+    {
+        if (!IsServer) return;
+        if (!RoundActive.Value) return;
+
+        RoundActive.Value = false;
+        ShowStatusClientRpc("Miss! Resetting round...");
+        StartCoroutine(NextRoundAfterDelay());
+    }
+
     // Called by PlayerJouster when a player gets knocked off (server only)
     public void OnPlayerKnockedOff(PlayerJouster knockedPlayer)
     {

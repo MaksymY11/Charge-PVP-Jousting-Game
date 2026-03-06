@@ -168,9 +168,13 @@ public class PlayerJouster : NetworkBehaviour
     {
         if (lanceTransform == null) return;
         // Rotate lance: horizontal (Y axis) and vertical (Z axis) relative to horse forward
-        // Base rotation matches lance's resting rotation (0,0,90)
-        // then we apply horizontal (Y axis) and vertical (X axis) aim on top
-        lanceTransform.localRotation = Quaternion.Euler(newAngles.y, newAngles.x, 90f);
+        // Lance runs along X axis with base rotation (0,0,90)
+        // Horizontal aim rotates around Z, vertical aim rotates around X
+        // Lance points along X at rest with rotation (0,0,90)
+        // Horizontal aim (mouse X) rotates around Y, vertical (mouse Y) rotates around Z
+        Quaternion baseRot = Quaternion.Euler(0f, 0f, 90f);
+        Quaternion aimRot = Quaternion.Euler(0f, newAngles.x, -newAngles.y);
+        lanceTransform.localRotation = aimRot * baseRot;
     }
 
     // Lance Collision (called when the lance tip enters another collider)
@@ -178,6 +182,14 @@ public class PlayerJouster : NetworkBehaviour
     {
         if (!IsOwner) return;
         if (lanceHitCooldown > 0f) return;
+
+        // Check if we hit a boundary wall — trigger a no-point round reset
+        if (other.CompareTag("Boundary"))
+        {
+            HitBoundaryServerRpc();
+            return;
+        }
+
         if (!isCharging) return;  // Lance only counts while charging
 
         PlayerJouster otherPlayer = other.GetComponent<PlayerJouster>();
@@ -189,6 +201,13 @@ public class PlayerJouster : NetworkBehaviour
         // Tell the server that we hit the other player
         // We pass the other player's NetworkObjectId so the server can find them
         RegisterHitServerRpc(otherPlayer.NetworkObjectId);
+    }
+
+    // ServerRpc: Client tells the server it hit a boundary wall
+    [ServerRpc(RequireOwnership = true)]
+    private void HitBoundaryServerRpc()
+    {
+        JoustingGameManager.Instance.OnBoundaryHit();
     }
 
     // ServerRpc: Client tells the server if someone was hit
