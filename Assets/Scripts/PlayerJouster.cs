@@ -7,14 +7,14 @@ public class PlayerJouster : NetworkBehaviour
 {
     // Inspector References
     [Header("Child Objects")]
-    [SerializeField] private Transform lanceTransform;  // The lance object to rotate for aiming
-    [SerializeField] private Transform lancePoint;      // The tip of the lance (trigger collider)
-    [SerializeField] private Transform cameraMount;     // Empty GameObject where FPS camera attaches
+    [SerializeField] private Transform lanceTransform;
+    [SerializeField] private Transform lancePoint;
+    [SerializeField] private Transform cameraMount;
 
     [Header("Movement Settings")]
-    [SerializeField] private float chargeAcceleration = 8f;  // How fast horse speeds up holding W
-    [SerializeField] private float deceleration = 4f;        // How fast horse slows on release
-    [SerializeField] private float maxSpeed = 10f;           // Maximum charge speed
+    [SerializeField] private float chargeAcceleration = 8f;
+    [SerializeField] private float deceleration = 4f;
+    [SerializeField] private float maxSpeed = 10f;
 
     [Header("Lance Aiming Settings")]
     [SerializeField] private float lanceAimSpeed = 120f;  // Degrees per second lance can rotate
@@ -66,7 +66,6 @@ public class PlayerJouster : NetworkBehaviour
     }
 
     // OnNetworkSpawn is called by Netcode when this object is spawned on the network.
-    // It's like Start() but guaranteed to run AFTER networking is set up.
     public override void OnNetworkSpawn()
     {
         rb.constraints = RigidbodyConstraints.FreezeRotation |
@@ -110,7 +109,7 @@ public class PlayerJouster : NetworkBehaviour
             lanceHitCooldown -= Time.deltaTime;
     }
 
-    // Handle forward charge movement (no retreat)
+    // Handle forward charge movement
     private void HandleMovement()
     {
         if (Input.GetKey(KeyCode.W))
@@ -121,12 +120,12 @@ public class PlayerJouster : NetworkBehaviour
         }
         else
         {
-            // Decelerate to zero when W is released (but never go negative)
+            // Decelerate to zero when W is released
             currentSpeed = Mathf.MoveTowards(currentSpeed, 0f, deceleration * Time.deltaTime);
             isCharging = false;
         }
 
-        // Send movement to server — server moves the object, NetworkTransform syncs to all clients
+        // Send movement to server (server moves the object, NetworkTransform syncs to all clients).
         MoveServerRpc(currentSpeed * FacingDirection.Value);
     }
 
@@ -183,7 +182,7 @@ public class PlayerJouster : NetworkBehaviour
         if (!IsOwner) return;
         if (lanceHitCooldown > 0f) return;
 
-        // Check if we hit a boundary wall — trigger a no-point round reset
+        // Check if we hit a boundary wall, trigger a no-point round reset
         if (other.CompareTag("Boundary"))
         {
             HitBoundaryServerRpc();
@@ -194,7 +193,7 @@ public class PlayerJouster : NetworkBehaviour
 
         PlayerJouster otherPlayer = other.GetComponent<PlayerJouster>();
         if (otherPlayer == null) return;
-        if (otherPlayer.OwnerClientId == OwnerClientId) return;  // Don't hit yourself
+        if (otherPlayer.OwnerClientId == OwnerClientId) return;  // Not to hit yourself
 
         lanceHitCooldown = 1f;
 

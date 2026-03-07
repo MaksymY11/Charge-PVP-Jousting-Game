@@ -27,7 +27,6 @@ public class JoustingGameManager : NetworkBehaviour
     [SerializeField] private float roundResetDelay = 2f;
 
     // NetworkVariable automatically syncs its value from the server to all clients whenever it changes
-
     public NetworkVariable<int> CurrentRound = new NetworkVariable<int>(
         1,
         NetworkVariableReadPermission.Everyone,
@@ -105,7 +104,7 @@ public class JoustingGameManager : NetworkBehaviour
     }
 
     // Spawns both player prefabs into the scene.
-    // Only the server spawns networked objects — Netcode replicates them on all clients automatically.
+    // Only the server spawns networked objects (Netcode replicates them on all clients automatically).
     private void SpawnPlayers()
     {
         var clientIds = NetworkManager.Singleton.ConnectedClientsIds;
@@ -184,7 +183,7 @@ public class JoustingGameManager : NetworkBehaviour
         StartRound();
     }
 
-    // Called when any player hits a boundary wall — reset round with no points awarded
+    // Called when any player hits a boundary wall, reset round with no points awarded
     public void OnBoundaryHit()
     {
         if (!IsServer) return;
@@ -210,7 +209,7 @@ public class JoustingGameManager : NetworkBehaviour
         Cursor.visible = true;
     }
 
-    // ClientRpc: Server tells ALL clients to update the status text
+    // ClientRpc: Server tells ALl clients to update the status text
     [ClientRpc]
     private void ShowStatusClientRpc(string message)
     {

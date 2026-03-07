@@ -20,6 +20,7 @@ public class JoustingNetworkManager : MonoBehaviour
 
     [Header("Lobby UI")]
     [SerializeField] private TMP_InputField sessionNameInput;
+    [SerializeField] private TMP_InputField ipInput;
     [SerializeField] private TMP_Text statusText;
     [SerializeField] private Button hostButton;
     [SerializeField] private Button joinButton;
@@ -87,6 +88,10 @@ public class JoustingNetworkManager : MonoBehaviour
             Debug.Log("Lobby created: " + currentLobby.Id);
             statusText.text = "Waiting for opponent to join...";
 
+            // Set the host IP on UnityTransport so clients can connect to this machine
+            var transport = NetworkManager.Singleton.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>();
+            transport.SetConnectionData("0.0.0.0", 7777); // 0.0.0.0 means listen on all interfaces
+
             // StartHost makes this machine act as both server and client
             NetworkManager.Singleton.StartHost();
         }
@@ -131,6 +136,17 @@ public class JoustingNetworkManager : MonoBehaviour
 
             statusText.text = "Joined! Connecting...";
             Debug.Log("Joined lobby: " + currentLobby.Id);
+
+            // Get the IP from the input field and connect to the host
+            string hostIP = ipInput.text.Trim();
+            if (string.IsNullOrEmpty(hostIP))
+            {
+                statusText.text = "Please enter the host IP!";
+                return;
+            }
+
+            var transport = NetworkManager.Singleton.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>();
+            transport.SetConnectionData(hostIP, 7777);
 
             // StartClient makes this machine receive game state from the host
             NetworkManager.Singleton.StartClient();
