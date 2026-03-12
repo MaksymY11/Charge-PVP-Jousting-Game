@@ -151,7 +151,7 @@ MonoBehaviour:
   lobbyPanel: {fileID: 1262685837}
   gamePanel: {fileID: 74449483}
   sessionNameInput: {fileID: 2087478531}
-  ipInput: {fileID: 0}
+  ipInput: {fileID: 207147542}
   statusText: {fileID: 1421059061}
   hostButton: {fileID: 1321611875}
   joinButton: {fileID: 403015820}
